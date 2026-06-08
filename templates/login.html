@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        :root {
+            background: #e0e5ec;
+            color: #344154;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            background: #e0e5ec;
+        }
+
+        .card {
+            width: min(420px, calc(100vw - 32px));
+            background: #e0e5ec;
+            border-radius: 32px;
+            padding: 36px 30px;
+            box-shadow: 20px 20px 60px #bcc6d4, -20px -20px 60px #ffffff;
+        }
+
+        .header {
+            margin: 0 0 18px;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            margin: 0 0 30px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        input {
+            width: 100%;
+            border: none;
+            border-radius: 20px;
+            padding: 18px 20px;
+            background: #e8eef5;
+            box-shadow: inset 8px 8px 16px #b8c1cd, inset -8px -8px 16px #ffffff;
+            font-size: 1rem;
+            color: #1f2937;
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: inset 6px 6px 12px #b8c1cd, inset -6px -6px 12px #ffffff;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 20px;
+            padding: 18px 20px;
+            background: #e0e5ec;
+            color: #1f2937;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 8px 8px 18px #6b8cbc, -8px -8px 18px #ffffff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 4px 4px 10px #bcc6d454, -4px -4px 10px #ffffff;
+        }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .footer a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 class="header">Welcome back</h1>
+        <p class="subtitle">Sign in to continue to your secure dashboard.</p>
+
+        <form action="/login" method="post">
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <div class="footer">
+            Don&rsquo;t have an account? <a href="/register">Sign up</a>
+        </div>
+    </div>
+</body>
+</html>

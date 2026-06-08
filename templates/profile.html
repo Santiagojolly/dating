@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Profile - MemeMatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <div class="max-w-3xl mx-auto p-6">
+        <header class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold">Your Profile</h1>
+            <nav class="space-x-4 text-sm text-gray-700">
+                <a href="/dashboard" class="hover:underline">Dashboard</a>
+                <a href="/feed" class="hover:underline">Feed</a>
+                <a href="/matches" class="hover:underline">Matches</a>
+                <a href="/logout" class="hover:underline">Logout</a>
+            </nav>
+        </header>
+
+        <main class="bg-white p-6 rounded-lg shadow">
+            <div class="flex items-center gap-6">
+                <img src="{{ profile_image or '/static/default-avatar.png' }}" width="120" height="120" class="rounded-full object-cover" />
+                <div>
+                    <h2 class="text-xl font-semibold">{{ username }}</h2>
+                    <p class="text-sm text-gray-600">{{ bio or '' }}</p>
+                </div>
+            </div>
+
+            <form action="/profile" method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Bio</label>
+                    <textarea name="bio" rows="3" class="mt-1 block w-full rounded-md border-gray-200 shadow-sm">{{ bio or '' }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Profile Image</label>
+                    <input type="file" name="profile_image" class="mt-1" />
+                </div>
+                <div><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md">Save</button></div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>

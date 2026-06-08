@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Matches - MemeMatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <div class="max-w-4xl mx-auto p-6">
+        <header class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold">Your Matches</h1>
+            <nav class="space-x-4 text-sm text-gray-700">
+                <a href="/dashboard" class="hover:underline">Dashboard</a>
+                <a href="/feed" class="hover:underline">Feed</a>
+                <a href="/profile" class="hover:underline">Profile</a>
+                <a href="/logout" class="hover:underline">Logout</a>
+            </nav>
+        </header>
+
+        <main id="matches" class="space-y-4"></main>
+    </div>
+
+    <script>
+        async function loadMatches(){
+            const res = await fetch('/api/matches');
+            const matches = await res.json();
+            const container = document.getElementById('matches');
+            container.innerHTML = '';
+            matches.forEach(m => {
+                const el = document.createElement('div');
+                el.className = 'bg-white p-4 rounded-lg shadow flex items-center gap-4';
+                el.innerHTML = `
+                    <img src="${m.profile_image || '/static/default-avatar.png'}" width="64" height="64" class="rounded-full object-cover" />
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-lg">${m.username}</strong>
+                            <div class="text-sm text-gray-500">Match: ${(m.match_score*100).toFixed(0)}%</div>
+                        </div>
+                        <div class="text-sm text-gray-600">Shared memes: ${m.shared_count}</div>
+                    </div>
+                    <div>
+                        <a href="/chat/${m.match_id}" class="px-3 py-1 bg-indigo-600 text-white rounded-md">Chat</a>
+                    </div>
+                `;
+                container.appendChild(el);
+            })
+        }
+        loadMatches();
+    </script>
+</body>
+</html>
