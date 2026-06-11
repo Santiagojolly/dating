@@ -1,28 +1,330 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Chat - MemeMatch</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            color-scheme: light;
+            --bg-color: #faf6e9;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(245, 193, 46, 0.15);
+            --text-primary: #1e1e1e;
+            --text-secondary: #6b5c4b;
+            --primary-grad: linear-gradient(135deg, #ffc629 0%, #ecb939 100%);
+            --primary-glow: rgba(236, 185, 57, 0.3);
+            font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating background glowblobs */
+        .glow-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: #ffd55a;
+            top: -100px;
+            left: -100px;
+            animation: float-glow 16s infinite ease-in-out;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: #ecb939;
+            bottom: -150px;
+            right: -150px;
+            animation: float-glow-reverse 20s infinite ease-in-out;
+        }
+
+        @keyframes float-glow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -40px) scale(1.1); }
+        }
+
+        @keyframes float-glow-reverse {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-60px, 40px) scale(1.1); }
+        }
+
+        /* fadeInUp animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Custom Global Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 99px;
+            border: 2px solid #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .page {
+            width: min(800px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0 52px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 16px 28px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-button {
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 10px 18px;
+            background: rgba(0, 0, 0, 0.02);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-button:hover {
+            background: rgba(0, 0, 0, 0.06);
+            border-color: rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        main {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        #messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Custom Scrollbar for Chat Window */
+        #messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        #messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #messages::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 99px;
+        }
+        #messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .msg-wrap {
+            display: flex;
+            width: 100%;
+            animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .msg-wrap.mine {
+            justify-content: flex-end;
+        }
+
+        .msg-wrap.theirs {
+            justify-content: flex-start;
+        }
+
+        .msg-bubble {
+            max-width: 70%;
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .msg-bubble.mine {
+            background: var(--primary-grad);
+            background-size: 200% auto;
+            background-position: left center;
+            color: #1e1e1e;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 4px 15px rgba(236, 185, 57, 0.25);
+        }
+
+        .msg-bubble.theirs {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            border-radius: 20px 20px 20px 4px;
+        }
+
+        #msgForm {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        #msgInput {
+            flex: 1;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 16px;
+            padding: 16px 20px;
+            background: #ffffff;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1.05rem;
+        }
+
+        #msgInput::placeholder {
+            color: #a0a0a0;
+        }
+
+        #msgInput:focus {
+            outline: none;
+            border-color: #ecb939;
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.25);
+            background: #ffffff;
+        }
+
+        .send-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 16px 32px;
+            background: var(--primary-grad);
+            background-size: 200% auto;
+            background-position: left center;
+            color: #1e1e1e;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--primary-glow);
+            font-family: inherit;
+        }
+
+        .send-btn:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 185, 57, 0.5);
+        }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-900">
-    <div class="max-w-3xl mx-auto p-6">
-        <header class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold">Chat</h1>
-            <nav class="space-x-4 text-sm text-gray-700">
-                <a href="/dashboard" class="hover:underline">Dashboard</a>
-                <a href="/matches" class="hover:underline">Matches</a>
-                <a href="/feed" class="hover:underline">Feed</a>
-                <a href="/logout" class="hover:underline">Logout</a>
-            </nav>
+<body>
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+
+    <div class="page animate-fade-in">
+        <header class="navbar">
+            <a href="/" class="brand">
+                <span class="brand-dot"></span>
+                MemeMatch
+            </a>
+            <div class="nav-links">
+                {% if is_admin %}
+                <a href="/admin" class="nav-button" style="border-color: #ffd55a; color: #b47a00; background: rgba(255, 213, 90, 0.15); font-weight: 700;">Admin</a>
+                {% endif %}
+                <a href="/dashboard" class="nav-button">Dashboard</a>
+                <a href="/matches" class="nav-button">Matches</a>
+                <a href="/feed" class="nav-button">Feed</a>
+                <a href="/logout" class="nav-button">Logout</a>
+            </div>
         </header>
 
-        <div id="messages" class="bg-white p-4 rounded-lg shadow h-96 overflow-auto"></div>
-        <form id="msgForm" onsubmit="return sendMsg();" class="mt-4 flex gap-2">
-            <input id="msgInput" class="flex-1 rounded-md border-gray-200 p-2" placeholder="Type a message..." />
-            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md">Send</button>
-        </form>
+        <main>
+            <div style="margin-bottom: 20px;">
+                <h2 style="margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;">Chat Room</h2>
+                <p style="margin:4px 0 0;color:var(--text-secondary);font-size:0.9rem;">You matched! Say something funny.</p>
+            </div>
+            
+            <div id="messages"></div>
+            
+            <form id="msgForm" onsubmit="return sendMsg();">
+                <input id="msgInput" placeholder="Type a message..." required autocomplete="off" />
+                <button type="submit" class="send-btn">Send</button>
+            </form>
+        </main>
     </div>
 
     <script>

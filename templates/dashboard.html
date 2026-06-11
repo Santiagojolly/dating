@@ -3,25 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>Dashboard - MemeMatch</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
         :root {
-            color-scheme: dark;
-            color: #111827;
-            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #eef3fb;
+            color-scheme: light;
+            --bg-color: #faf6e9;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(245, 193, 46, 0.15);
+            --text-primary: #1e1e1e;
+            --text-secondary: #6b5c4b;
+            --primary-grad: linear-gradient(135deg, #ffc629 0%, #ecb939 100%);
+            --primary-glow: rgba(236, 185, 57, 0.3);
+            font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         * {
             box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         body {
             margin: 0;
             min-height: 100vh;
-            background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.18), transparent 28%),
-                        radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.15), transparent 22%),
-                        #eef3fb;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating background glowblobs */
+        .glow-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: #ffd55a;
+            top: -100px;
+            left: -100px;
+            animation: float-glow 16s infinite ease-in-out;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: #ecb939;
+            bottom: -150px;
+            right: -150px;
+            animation: float-glow-reverse 20s infinite ease-in-out;
+        }
+
+        @keyframes float-glow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -40px) scale(1.1); }
+        }
+
+        @keyframes float-glow-reverse {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-60px, 40px) scale(1.1); }
+        }
+
+        /* fadeInUp animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Custom Global Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 99px;
+            border: 2px solid #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
         }
 
         .page {
@@ -35,7 +114,13 @@
             justify-content: space-between;
             align-items: center;
             gap: 16px;
-            margin-bottom: 32px;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 16px 28px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
 
         .brand {
@@ -43,197 +128,209 @@
             align-items: center;
             gap: 12px;
             text-decoration: none;
-            color: #111827;
-            font-weight: 700;
-            font-size: 1.1rem;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
         }
 
         .brand-dot {
             width: 14px;
             height: 14px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #6366f1, #22d3ee);
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+            border-radius: 50%;
+            background: var(--primary-grad);
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
         }
 
         .nav-button {
-            border: none;
-            border-radius: 16px;
-            padding: 14px 22px;
-            background: #ffffff;
-            color: #1f2937;
-            box-shadow: 14px 14px 28px rgba(148, 163, 184, 0.2), -14px -14px 28px rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 10px 18px;
+            background: rgba(0, 0, 0, 0.02);
+            color: var(--text-primary);
             cursor: pointer;
             text-decoration: none;
             font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-button:hover {
+            background: rgba(0, 0, 0, 0.06);
+            border-color: rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .nav-button-primary {
+            background: var(--primary-grad);
+            background-size: 200% auto;
+            background-position: left center;
+            border: none;
+            color: #1e1e1e;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .nav-button-primary:hover {
+            background-position: right center;
+            box-shadow: 0 6px 20px rgba(236, 185, 57, 0.5);
         }
 
         .hero {
             display: grid;
             gap: 24px;
             grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
-            align-items: center;
+            align-items: stretch;
             margin-bottom: 30px;
         }
 
-        .hero-title {
-            margin: 0;
-            font-size: clamp(2.5rem, 2.2vw, 4rem);
-            line-height: 1.02;
-            letter-spacing: -0.04em;
-            max-width: 720px;
-        }
-
-        .hero-text {
-            margin: 18px 0 0;
-            max-width: 560px;
-            color: #475569;
-            line-height: 1.7;
-            font-size: 1rem;
-        }
-
         .info-card {
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 32px;
-            padding: 28px;
-            box-shadow: 24px 24px 60px rgba(148, 163, 184, 0.18), -24px -24px 60px rgba(255, 255, 255, 0.8);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 32px;
             backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .profile-img-wrap {
+            position: relative;
+        }
+
+        .profile-img-wrap::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 20px;
+            background: var(--primary-grad);
+            z-index: -1;
+            opacity: 0.7;
         }
 
         .info-badge {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            background: #eef2ff;
-            color: #4338ca;
-            padding: 10px 16px;
+            background: rgba(236, 185, 57, 0.1);
+            color: #b47a00;
+            padding: 8px 16px;
             border-radius: 999px;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             font-weight: 700;
-        }
-
-        .info-badge svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        .mini-grid {
-            display: grid;
-            gap: 20px;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            margin-top: 24px;
-        }
-
-        .small-card {
-            padding: 22px;
-            border-radius: 24px;
-            background: #ffffff;
-            box-shadow: 18px 18px 36px rgba(148, 163, 184, 0.14), -18px -18px 36px rgba(255, 255, 255, 0.9);
-        }
-
-        .small-card h3 {
-            margin: 0 0 14px;
-            font-size: 1rem;
-            color: #334155;
-        }
-
-        .small-card p {
-            margin: 0;
-            color: #64748b;
-            line-height: 1.7;
-            font-size: 0.95rem;
+            border: 1px solid rgba(236, 185, 57, 0.2);
+            width: fit-content;
+            margin-bottom: 16px;
         }
 
         .dashboard-grid {
             display: grid;
-            gap: 22px;
+            gap: 24px;
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         .dashboard-grid .big-card {
             grid-column: span 2;
-            padding: 28px;
-            border-radius: 32px;
-            background: #ffffff;
-            box-shadow: 18px 18px 36px rgba(148, 163, 184, 0.14), -18px -18px 36px rgba(255, 255, 255, 0.9);
-        }
-
-        .big-card h2 {
-            margin: 0 0 20px;
-            font-size: 1.25rem;
-            color: #111827;
-        }
-
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-            margin-top: 22px;
-        }
-
-        .stat {
-            background: #f8fafc;
-            border-radius: 22px;
-            padding: 18px;
-            color: #0f172a;
-        }
-
-        .stat p {
-            margin: 0;
-            font-size: 0.85rem;
-            color: #64748b;
-        }
-
-        .stat strong {
-            display: block;
-            margin-top: 10px;
-            font-size: 1.35rem;
-            color: #111827;
+            padding: 32px;
+            border-radius: 28px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
         }
 
         .detail-card {
-            background: #ffffff;
-            border-radius: 32px;
-            padding: 28px;
-            box-shadow: 18px 18px 36px rgba(148, 163, 184, 0.14), -18px -18px 36px rgba(255, 255, 255, 0.9);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
         }
 
-        .detail-card h3 {
-            margin-top: 0;
-            font-size: 1.1rem;
-            color: #111827;
+        h2, h3 {
+            margin: 0 0 20px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
         }
 
-        .detail-card ul {
-            margin: 18px 0 0;
+        .meme-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .meme-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 8px;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .meme-card:hover {
+            transform: scale(1.04);
+            border-color: rgba(236, 185, 57, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        .meme-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .matches-list {
+            margin: 12px 0 0;
             padding: 0;
             list-style: none;
             display: grid;
-            gap: 14px;
+            gap: 16px;
         }
 
-        .detail-card li {
+        .match-item {
             display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 14px 16px;
-            border-radius: 18px;
-            background: #f8fafc;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.04);
         }
 
-        .detail-card li span:first-child {
-            color: #475569;
+        .match-item:hover {
+            background: rgba(0, 0, 0, 0.04);
+            border-color: rgba(0, 0, 0, 0.08);
+            transform: translateX(4px);
         }
 
-        .detail-card li strong {
-            color: #111827;
-        }
-
-        .footer-text {
-            margin-top: 24px;
-            color: #64748b;
-            font-size: 0.95rem;
-            line-height: 1.7;
+        .match-avatar {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-secondary);
         }
 
         @media (max-width: 900px) {
@@ -244,17 +341,27 @@
             .dashboard-grid .big-card {
                 grid-column: span 1;
             }
+
+            .meme-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
     </style>
 </head>
 <body>
-    <div class="page">
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+
+    <div class="page animate-fade-in">
         <header class="navbar">
             <a href="/" class="brand">
                 <span class="brand-dot"></span>
-                Match Through Laughter
+                MemeMatch
             </a>
-            <div style="display:flex;gap:12px;align-items:center;">
+            <div class="nav-links">
+                {% if is_admin %}
+                <a href="/admin" class="nav-button" style="border-color: #ffd55a; color: #b47a00; background: rgba(255, 213, 90, 0.15); font-weight: 700;">Admin</a>
+                {% endif %}
                 <a href="/feed" class="nav-button">Feed</a>
                 <a href="/matches" class="nav-button">Matches</a>
                 <a href="/profile" class="nav-button">Profile</a>
@@ -262,68 +369,86 @@
             </div>
         </header>
 
-        <section class="hero dating-hero">
+        <section class="hero">
             <div class="profile-card info-card">
-                <div style="display:flex;gap:16px;align-items:center;">
-                    {% if profile_image %}
-                        <img src="{{ profile_image }}" alt="profile" style="width:96px;height:96px;border-radius:12px;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,0.08);">
-                    {% else %}
-                        <div style="width:96px;height:96px;border-radius:12px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-weight:700;">{{ username[:1]|upper }}</div>
-                    {% endif %}
+                <div class="profile-header">
+                    <div class="profile-img-wrap">
+                        {% if profile_image %}
+                            <img src="{{ profile_image }}" alt="profile" style="width:100px;height:100px;border-radius:18px;object-fit:cover;display:block;">
+                        {% else %}
+                            <div style="width:100px;height:100px;border-radius:18px;background:rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-weight:700;font-size:2rem;">{{ username[:1]|upper }}</div>
+                        {% endif %}
+                    </div>
                     <div>
-                        <h2 style="margin:0 0 6px;font-size:1.4rem;">{{ username }}</h2>
-                        <p style="margin:0;color:#475569;max-width:360px;">{{ bio or 'Tell others about yourself — add a bio on your profile.' }}</p>
+                        <h2 style="margin:0 0 8px;font-size:1.6rem;font-weight:800;letter-spacing:-0.03em;">{{ username }}</h2>
+                        <p style="margin:0;color:var(--text-secondary);font-size:0.95rem;line-height:1.5;max-width:340px;">{{ bio or 'Tell others about yourself — add a bio on your profile.' }}</p>
                     </div>
                 </div>
-                <div style="margin-top:16px;display:flex;gap:8px;">
-                    <a class="nav-button" href="/profile">Edit Profile</a>
+                <div style="margin-top:24px;display:flex;gap:12px;">
+                    <a class="nav-button nav-button-primary" href="/profile">Edit Profile</a>
                     <a class="nav-button" href="/feed">Browse Memes</a>
                 </div>
             </div>
 
             <div class="info-card">
-                <h3 style="margin-top:0;">Suggested for you</h3>
-                <p style="color:#64748b;">Quick preview of the latest memes and potential matches based on shared reactions.</p>
+                <div>
+                    <span class="info-badge">
+                        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z" />
+                        </svg>
+                        Dating Mode Active
+                    </span>
+                    <h3 style="margin-top:0;font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;">Suggested for you</h3>
+                    <p style="color:var(--text-secondary);line-height:1.6;font-size:0.95rem;margin:0;">We suggest matching profiles based on how compatibly you both react to memes in your feed. Like memes to find matches!</p>
+                </div>
             </div>
         </section>
 
-        <section class="dashboard-grid dating-grid">
+        <section class="dashboard-grid">
             <div class="feed-card big-card">
-                <h3>Recent Memes</h3>
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
-                    <!-- placeholders: the feed page renders real memes -->
-                    <div class="meme-card" style="background:#fff;padding:8px;border-radius:12px;text-align:center;">Meme 1</div>
-                    <div class="meme-card" style="background:#fff;padding:8px;border-radius:12px;text-align:center;">Meme 2</div>
-                    <div class="meme-card" style="background:#fff;padding:8px;border-radius:12px;text-align:center;">Meme 3</div>
+                <h3>Your Liked Memes</h3>
+                <div class="meme-grid">
+                    {% if recent_memes and recent_memes|length > 0 %}
+                        {% for m in recent_memes %}
+                            <div class="meme-card" style="animation: fadeInUp 0.5s ease both; animation-delay: {{ loop.index0 * 0.08 }}s;">
+                                <img src="{{ m.image_url }}" alt="{{ m.title or 'meme' }}" />
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="grid-column:span 3;color:var(--text-secondary);padding:24px 0;text-align:center;font-size:0.95rem;">No liked memes yet. Navigate to your Feed and start liking!</div>
+                    {% endif %}
                 </div>
             </div>
 
-            <div class="matches-card detail-card">
-                <h3>Your Matches</h3>
-                <ul style="margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px;">
-                    <!-- placeholders, real matches come from /api/matches -->
-                    <li style="display:flex;align-items:center;gap:12px;">
-                        <div style="width:48px;height:48px;background:#f8fafc;border-radius:10px;"></div>
-                        <div style="flex:1;">
-                            <div style="display:flex;justify-content:space-between;">
-                                <strong>Alice</strong>
-                                <small>62%</small>
+            <div class="matches-card detail-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                    <h3>Quick Matches</h3>
+                    <ul class="matches-list">
+                        <!-- Matches loaded dynamically in feed/matches, static list shows examples -->
+                        <li class="match-item" style="animation: fadeInUp 0.5s ease both; animation-delay: 0.1s;">
+                            <div class="match-avatar">A</div>
+                            <div style="flex:1;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <strong style="color:var(--text-primary);">Alice</strong>
+                                    <small style="color:#b47a00;font-weight:700;">85% Match</small>
+                                </div>
+                                <div style="color:var(--text-secondary);font-size:0.85rem;margin-top:2px;">Compatible humor</div>
                             </div>
-                            <div style="color:#64748b;font-size:0.9rem;">Shared memes: 5</div>
-                        </div>
-                    </li>
-                    <li style="display:flex;align-items:center;gap:12px;">
-                        <div style="width:48px;height:48px;background:#f8fafc;border-radius:10px;"></div>
-                        <div style="flex:1;">
-                            <div style="display:flex;justify-content:space-between;">
-                                <strong>Bob</strong>
-                                <small>55%</small>
+                        </li>
+                        <li class="match-item" style="animation: fadeInUp 0.5s ease both; animation-delay: 0.2s;">
+                            <div class="match-avatar">B</div>
+                            <div style="flex:1;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <strong style="color:var(--text-primary);">Bob</strong>
+                                    <small style="color:#b47a00;font-weight:700;">72% Match</small>
+                                </div>
+                                <div style="color:var(--text-secondary);font-size:0.85rem;margin-top:2px;">Shared meme tastes</div>
                             </div>
-                            <div style="color:#64748b;font-size:0.9rem;">Shared memes: 4</div>
-                        </div>
-                    </li>
-                </ul>
-                <div style="margin-top:12px;text-align:right;"><a href="/matches" class="nav-button">View All</a></div>
+                        </li>
+                    </ul>
+                </div>
+                <div style="margin-top:24px;text-align:right;"><a href="/matches" class="nav-button nav-button-primary">View Matches</a></div>
             </div>
         </section>
     </div>

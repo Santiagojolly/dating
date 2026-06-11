@@ -1,24 +1,305 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Matches - MemeMatch</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            color-scheme: light;
+            --bg-color: #faf6e9;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(245, 193, 46, 0.15);
+            --text-primary: #1e1e1e;
+            --text-secondary: #6b5c4b;
+            --primary-grad: linear-gradient(135deg, #ffc629 0%, #ecb939 100%);
+            --primary-glow: rgba(236, 185, 57, 0.3);
+            font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating background glowblobs */
+        .glow-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: #ffd55a;
+            top: -100px;
+            left: -100px;
+            animation: float-glow 16s infinite ease-in-out;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: #ecb939;
+            bottom: -150px;
+            right: -150px;
+            animation: float-glow-reverse 20s infinite ease-in-out;
+        }
+
+        @keyframes float-glow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -40px) scale(1.1); }
+        }
+
+        @keyframes float-glow-reverse {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-60px, 40px) scale(1.1); }
+        }
+
+        /* fadeInUp animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Custom Global Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 99px;
+            border: 2px solid #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .page {
+            width: min(800px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0 52px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 16px 28px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-button {
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 10px 18px;
+            background: rgba(0, 0, 0, 0.02);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-button:hover {
+            background: rgba(0, 0, 0, 0.06);
+            border-color: rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .match-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 20px 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            opacity: 0;
+        }
+
+        .match-card:hover {
+            transform: scale(1.01);
+            border-color: rgba(236, 185, 57, 0.3);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 72px;
+            height: 72px;
+        }
+
+        .avatar-container::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            z-index: -1;
+        }
+
+        .match-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #faf6e9;
+        }
+
+        .match-info {
+            flex: 1;
+        }
+
+        .match-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .match-username {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .match-score {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #b47a00;
+            background: rgba(236, 185, 57, 0.1);
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(236, 185, 57, 0.25);
+        }
+
+        .match-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-link {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-family: inherit;
+            background: var(--primary-grad);
+            background-size: 200% auto;
+            background-position: left center;
+            color: #1e1e1e;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        .chat-link:hover {
+            background-position: right center;
+            box-shadow: 0 6px 18px rgba(236, 185, 57, 0.45);
+        }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-900">
-    <div class="max-w-4xl mx-auto p-6">
-        <header class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold">Your Matches</h1>
-            <nav class="space-x-4 text-sm text-gray-700">
-                <a href="/dashboard" class="hover:underline">Dashboard</a>
-                <a href="/feed" class="hover:underline">Feed</a>
-                <a href="/profile" class="hover:underline">Profile</a>
-                <a href="/logout" class="hover:underline">Logout</a>
-            </nav>
+<body>
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+
+    <div class="page animate-fade-in">
+        <header class="navbar">
+            <a href="/" class="brand">
+                <span class="brand-dot"></span>
+                MemeMatch
+            </a>
+            <div class="nav-links">
+                {% if is_admin %}
+                <a href="/admin" class="nav-button" style="border-color: #ffd55a; color: #b47a00; background: rgba(255, 213, 90, 0.15); font-weight: 700;">Admin</a>
+                {% endif %}
+                <a href="/dashboard" class="nav-button">Dashboard</a>
+                <a href="/feed" class="nav-button">Feed</a>
+                <a href="/profile" class="nav-button">Profile</a>
+                <a href="/logout" class="nav-button">Logout</a>
+            </div>
         </header>
 
-        <main id="matches" class="space-y-4"></main>
+        <div style="margin-bottom: 24px;">
+            <h2 style="margin:0;font-size:2rem;font-weight:800;letter-spacing:-0.03em;">Your Matches</h2>
+            <p style="margin:6px 0 0;color:var(--text-secondary);font-size:0.95rem;">People compatible with your sense of humor</p>
+        </div>
+
+        <main id="matches">
+            <!-- Matches populated dynamically -->
+        </main>
     </div>
 
     <script>
@@ -27,20 +308,35 @@
             const matches = await res.json();
             const container = document.getElementById('matches');
             container.innerHTML = '';
-            matches.forEach(m => {
+            
+            if(matches.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.textAlign = 'center';
+                empty.style.color = 'var(--text-secondary)';
+                empty.style.padding = '40px 0';
+                empty.textContent = 'You don\'t have any matches yet. Go react to more memes to calculate compatibility!';
+                container.appendChild(empty);
+                return;
+            }
+
+            matches.forEach((m, index) => {
                 const el = document.createElement('div');
-                el.className = 'bg-white p-4 rounded-lg shadow flex items-center gap-4';
+                el.className = 'match-card';
+                el.style.animation = 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both';
+                el.style.animationDelay = `${index * 0.08}s`;
                 el.innerHTML = `
-                    <img src="${m.profile_image || '/static/default-avatar.png'}" width="64" height="64" class="rounded-full object-cover" />
-                    <div class="flex-1">
-                        <div class="flex items-center justify-between">
-                            <strong class="text-lg">${m.username}</strong>
-                            <div class="text-sm text-gray-500">Match: ${(m.match_score*100).toFixed(0)}%</div>
+                    <div class="avatar-container">
+                        <img src="${m.profile_image || '/static/default-avatar.png'}" class="match-avatar" />
+                    </div>
+                    <div class="match-info">
+                        <div class="match-title-row">
+                            <span class="match-username">${m.username}</span>
+                            <span class="match-score">${(m.match_score*100).toFixed(0)}% Match</span>
                         </div>
-                        <div class="text-sm text-gray-600">Shared memes: ${m.shared_count}</div>
+                        <div class="match-subtitle">Shared memes: ${m.shared_count}</div>
                     </div>
                     <div>
-                        <a href="/chat/${m.match_id}" class="px-3 py-1 bg-indigo-600 text-white rounded-md">Chat</a>
+                        <a href="/chat/${m.match_id}" class="chat-link">Chat</a>
                     </div>
                 `;
                 container.appendChild(el);

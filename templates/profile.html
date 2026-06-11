@@ -1,42 +1,357 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Profile - MemeMatch</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            color-scheme: light;
+            --bg-color: #faf6e9;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(245, 193, 46, 0.15);
+            --text-primary: #1e1e1e;
+            --text-secondary: #6b5c4b;
+            --primary-grad: linear-gradient(135deg, #ffc629 0%, #ecb939 100%);
+            --primary-glow: rgba(236, 185, 57, 0.3);
+            font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating background glowblobs */
+        .glow-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: #ffd55a;
+            top: -100px;
+            left: -100px;
+            animation: float-glow 16s infinite ease-in-out;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: #ecb939;
+            bottom: -150px;
+            right: -150px;
+            animation: float-glow-reverse 20s infinite ease-in-out;
+        }
+
+        @keyframes float-glow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -40px) scale(1.1); }
+        }
+
+        @keyframes float-glow-reverse {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-60px, 40px) scale(1.1); }
+        }
+
+        /* fadeInUp animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Custom Global Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 99px;
+            border: 2px solid #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .page {
+            width: min(800px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0 52px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 16px 28px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-button {
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 10px 18px;
+            background: rgba(0, 0, 0, 0.02);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-button:hover {
+            background: rgba(0, 0, 0, 0.06);
+            border-color: rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        main {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 40px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            padding-bottom: 32px;
+            margin-bottom: 32px;
+        }
+
+        .profile-img-wrap {
+            position: relative;
+            width: 110px;
+            height: 110px;
+        }
+
+        .profile-img-wrap::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            z-index: -1;
+        }
+
+        .profile-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #faf6e9;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-name {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 0 0 6px;
+            letter-spacing: -0.02em;
+        }
+
+        .profile-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        form {
+            display: grid;
+            gap: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        textarea, input[type="file"] {
+            width: 100%;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 16px;
+            background: #ffffff;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        textarea {
+            padding: 16px 20px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ecb939;
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.25);
+            background: #ffffff;
+        }
+
+        input[type="file"] {
+            padding: 14px 20px;
+            cursor: pointer;
+        }
+
+        input[type="file"]::-webkit-file-upload-button {
+            border: none;
+            background: var(--primary-grad);
+            background-size: 200% auto;
+            background-position: left center;
+            color: #1e1e1e;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-weight: 700;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        input[type="file"]::-webkit-file-upload-button:hover {
+            background-position: right center;
+        }
+
+        button[type="submit"] {
+            border: none;
+            border-radius: 16px;
+            padding: 16px 36px;
+            background: var(--primary-grad);
+            background-size: 200% auto;
+            background-position: left center;
+            color: #1e1e1e;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--primary-glow);
+            font-family: inherit;
+            width: fit-content;
+        }
+
+        button[type="submit"]:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(236, 185, 57, 0.5);
+        }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-900">
-    <div class="max-w-3xl mx-auto p-6">
-        <header class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold">Your Profile</h1>
-            <nav class="space-x-4 text-sm text-gray-700">
-                <a href="/dashboard" class="hover:underline">Dashboard</a>
-                <a href="/feed" class="hover:underline">Feed</a>
-                <a href="/matches" class="hover:underline">Matches</a>
-                <a href="/logout" class="hover:underline">Logout</a>
-            </nav>
+<body>
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+
+    <div class="page animate-fade-in">
+        <header class="navbar">
+            <a href="/" class="brand">
+                <span class="brand-dot"></span>
+                MemeMatch
+            </a>
+            <div class="nav-links">
+                {% if is_admin %}
+                <a href="/admin" class="nav-button" style="border-color: #ffd55a; color: #b47a00; background: rgba(255, 213, 90, 0.15); font-weight: 700;">Admin</a>
+                {% endif %}
+                <a href="/dashboard" class="nav-button">Dashboard</a>
+                <a href="/feed" class="nav-button">Feed</a>
+                <a href="/matches" class="nav-button">Matches</a>
+                <a href="/logout" class="nav-button">Logout</a>
+            </div>
         </header>
 
-        <main class="bg-white p-6 rounded-lg shadow">
-            <div class="flex items-center gap-6">
-                <img src="{{ profile_image or '/static/default-avatar.png' }}" width="120" height="120" class="rounded-full object-cover" />
+        <main>
+            <div class="profile-header">
+                <div class="profile-img-wrap">
+                    {% if profile_image %}
+                        <img src="{{ profile_image }}" class="profile-avatar" />
+                    {% else %}
+                        <div class="profile-avatar" style="display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:var(--text-secondary);">{{ username[:1]|upper }}</div>
+                    {% endif %}
+                </div>
                 <div>
-                    <h2 class="text-xl font-semibold">{{ username }}</h2>
-                    <p class="text-sm text-gray-600">{{ bio or '' }}</p>
+                    <h2 class="profile-name">{{ username }}</h2>
+                    <p class="profile-desc">{{ bio or 'Update your details below' }}</p>
                 </div>
             </div>
 
-            <form action="/profile" method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
+            <form action="/profile" method="post" enctype="multipart/form-data">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Bio</label>
-                    <textarea name="bio" rows="3" class="mt-1 block w-full rounded-md border-gray-200 shadow-sm">{{ bio or '' }}</textarea>
+                    <label>Bio</label>
+                    <textarea name="bio" rows="3" placeholder="Tell potential matches about yourself..." required>{{ bio or '' }}</textarea>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Profile Image</label>
-                    <input type="file" name="profile_image" class="mt-1" />
+                    <label>Profile Image</label>
+                    <input type="file" name="profile_image" />
                 </div>
-                <div><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md">Save</button></div>
+                <div>
+                    <button type="submit">Save Profile</button>
+                </div>
             </form>
         </main>
     </div>

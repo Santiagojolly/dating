@@ -7,6 +7,7 @@ class UserCreate(BaseModel):
     email: Optional[str]
     password: str
     gender: Optional[str]
+    interested_in: Optional[str]
     age: Optional[int]
     bio: Optional[str]
 
@@ -16,6 +17,7 @@ class UserOut(BaseModel):
     username: str
     email: Optional[str]
     gender: Optional[str]
+    interested_in: Optional[str]
     age: Optional[int]
     bio: Optional[str]
     profile_image: Optional[str]

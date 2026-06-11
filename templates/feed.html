@@ -1,56 +1,899 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Meme Feed - MemeMatch</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = {theme: {extend: {}}}</script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            color-scheme: light;
+            --bg-color: #faf6e9;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(245, 193, 46, 0.15);
+            --text-primary: #1e1e1e;
+            --text-secondary: #6b5c4b;
+            --primary-grad: linear-gradient(135deg, #ffc629 0%, #ecb939 100%);
+            --primary-glow: rgba(236, 185, 57, 0.3);
+            font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating background glowblobs */
+        .glow-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: #ffd55a;
+            top: -100px;
+            left: -100px;
+            animation: float-glow 16s infinite ease-in-out;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: #ecb939;
+            bottom: -150px;
+            right: -150px;
+            animation: float-glow-reverse 20s infinite ease-in-out;
+        }
+
+        @keyframes float-glow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -40px) scale(1.1); }
+        }
+
+        @keyframes float-glow-reverse {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-60px, 40px) scale(1.1); }
+        }
+
+        /* fadeInUp animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Custom Global Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 99px;
+            border: 2px solid #faf6e9;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .page {
+            width: min(1000px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 16px 0 24px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 12px 24px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            box-shadow: 0 0 15px rgba(236, 185, 57, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-button {
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 10px 18px;
+            background: rgba(0, 0, 0, 0.02);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-button:hover {
+            background: rgba(0, 0, 0, 0.06);
+            border-color: rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feed-header-text {
+            grid-column: span 4;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 1024px) {
+            .feed-header-text {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .feed-header-text {
+                grid-column: span 1;
+            }
+        }
+
+        .meme-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+        }
+
+        .meme-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(236, 185, 57, 0.3);
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.06);
+        }
+
+        .meme-title {
+            margin: 0 0 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .meme-image-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.03);
+            margin-bottom: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .meme-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .react-btn {
+            flex: 1;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .like-btn {
+            background: var(--primary-grad);
+            background-size: 200% auto;
+            background-position: left center;
+            color: #1e1e1e;
+            box-shadow: 0 4px 15px rgba(236, 185, 57, 0.3);
+        }
+
+        .like-btn:hover {
+            background-position: right center;
+            box-shadow: 0 6px 20px rgba(236, 185, 57, 0.45);
+        }
+
+        .dislike-btn {
+            background: rgba(0, 0, 0, 0.04);
+            color: var(--text-primary);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .dislike-btn:hover {
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        .react-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Rotation Controls and Progress Bar styles */
+        .rotation-container {
+            grid-column: span 4;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 10px 16px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (max-width: 1024px) {
+            .rotation-container {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .rotation-container {
+                grid-column: span 1;
+            }
+        }
+
+        .rotation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .rotation-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rotation-status .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ecb939;
+            animation: pulse-animation 1.5s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(236, 185, 57, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(236, 185, 57, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(236, 185, 57, 0); }
+        }
+
+        .rotation-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .rotation-btn {
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .rotation-btn:hover {
+            background: rgba(0, 0, 0, 0.04);
+            border-color: rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 99px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary-grad);
+            border-radius: 99px;
+            transition: width 0.1s linear;
+        }
+
+        @keyframes fadeOutDown {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+        .meme-card.fade-out {
+            animation: fadeOutDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+        }
+
+        /* Heart overlay for double-tap/double-click reaction */
+        .heart-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 3.5rem;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 10;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15));
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .heart-overlay.animate {
+            animation: heart-pop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes heart-pop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            30% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.95; }
+            50% { transform: translate(-50%, -50%) scale(1); opacity: 0.95; }
+            80% { transform: translate(-50%, -50%) scale(1); opacity: 0.95; }
+            100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+        }
+
+        /* Mobile specific styling to fit perfectly in 1 screen */
+        @media (max-width: 600px) {
+            .page {
+                padding: 8px 0 8px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 8px;
+                padding: 8px 12px;
+                border-radius: 12px;
+                margin-bottom: 8px;
+            }
+
+            .brand {
+                font-size: 1.1rem;
+                gap: 8px;
+            }
+
+            .brand-dot {
+                width: 10px;
+                height: 10px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                gap: 4px;
+            }
+
+            .nav-button {
+                padding: 6px 8px;
+                font-size: 0.75rem;
+                border-radius: 8px;
+                flex: 1;
+                text-align: center;
+                white-space: nowrap;
+            }
+
+            main {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+            }
+
+            .feed-header-text {
+                grid-column: span 2 !important;
+                margin-bottom: 4px !important;
+                text-align: center;
+            }
+
+            .feed-header-text h2 {
+                font-size: 1.2rem !important;
+                margin: 0 !important;
+            }
+
+            .feed-header-text p {
+                display: none !important;
+            }
+
+            .rotation-container {
+                grid-column: span 2 !important;
+                padding: 8px 12px !important;
+                margin-bottom: 6px !important;
+                gap: 6px !important;
+                border-radius: 10px !important;
+            }
+
+            .rotation-header {
+                gap: 6px !important;
+            }
+
+            .rotation-status {
+                font-size: 0.75rem !important;
+            }
+
+            .rotation-btn {
+                padding: 3px 6px !important;
+                font-size: 0.7rem !important;
+                border-radius: 6px !important;
+            }
+
+            .progress-track {
+                height: 4px !important;
+            }
+
+            .meme-card {
+                padding: 8px !important;
+                border-radius: 12px !important;
+                box-shadow: 0 6px 15px rgba(0, 0, 0, 0.03) !important;
+            }
+
+            .meme-title {
+                margin: 0 0 6px !important;
+                font-size: 0.8rem !important;
+            }
+
+            .meme-image-container {
+                margin-bottom: 6px !important;
+                border-radius: 8px !important;
+            }
+
+            .action-buttons {
+                gap: 4px !important;
+            }
+
+            .react-btn {
+                padding: 6px 8px !important;
+                font-size: 0.7rem !important;
+                border-radius: 6px !important;
+                gap: 4px !important;
+            }
+        }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-900">
-    <div class="max-w-5xl mx-auto p-6">
-        <header class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold">MemeMatch</h1>
-            <nav class="space-x-4 text-sm text-gray-700">
-                <a href="/dashboard" class="hover:underline">Dashboard</a>
-                <a href="/profile" class="hover:underline">Profile</a>
-                <a href="/matches" class="hover:underline">Matches</a>
-                <a href="/logout" class="hover:underline">Logout</a>
-            </nav>
+<body>
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+
+    <div class="page animate-fade-in">
+        <header class="navbar">
+            <a href="/" class="brand">
+                <span class="brand-dot"></span>
+                MemeMatch
+            </a>
+            <div class="nav-links">
+                {% if is_admin %}
+                <a href="/admin" class="nav-button" style="border-color: #ffd55a; color: #b47a00; background: rgba(255, 213, 90, 0.15); font-weight: 700;">Admin</a>
+                {% endif %}
+                <a href="/dashboard" class="nav-button">Dashboard</a>
+                <a href="/matches" class="nav-button">Matches</a>
+                <a href="/profile" class="nav-button">Profile</a>
+                <a href="/logout" class="nav-button">Logout</a>
+            </div>
         </header>
 
-        <main id="feed" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></main>
+        <main id="feed">
+            <div class="feed-header-text">
+                <h2 style="margin:0;font-size:2rem;font-weight:800;letter-spacing:-0.03em;">Meme Feed</h2>
+                <p style="margin:6px 0 0;color:var(--text-secondary);font-size:0.95rem;">React to memes to calculate matching compatibility with potential partners.</p>
+            </div>
+            
+            <div class="rotation-container" id="rotation-controls" style="display: none;">
+                <div class="rotation-header">
+                    <div class="rotation-status">
+                        <div class="pulse-dot" id="pulse-dot"></div>
+                        <span id="rotation-text">Rotating in 30.0s</span>
+                    </div>
+                    <div class="rotation-buttons">
+                        <button class="rotation-btn" id="pause-btn" onclick="togglePause()">
+                            <span id="pause-icon">⏸</span> <span id="pause-text">Pause</span>
+                        </button>
+                        <button class="rotation-btn" id="next-btn" onclick="manuallyNext()">
+                            <span>Next 4</span> ➔
+                        </button>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div id="meme-cards-container" style="display: contents;">
+                <!-- Memes loaded here dynamically -->
+            </div>
+        </main>
     </div>
 
     <script src="/static/script.js"></script>
     <script>
-        async function loadFeed(){
-            const res = await fetch('/api/memes');
-            const memes = await res.json();
-            const container = document.getElementById('feed');
-            container.innerHTML = '';
-            memes.forEach(m => {
-                const card = document.createElement('div');
-                card.className = 'bg-white rounded-lg shadow p-4';
-                card.innerHTML = `
-                    <h3 class="font-semibold">${m.title || ''}</h3>
-                    <img src="${m.image_url}" class="w-full h-56 object-cover rounded-md my-3" />
-                    <div class="flex gap-2">
-                        <button class="px-3 py-1 bg-red-100 text-red-600 rounded-md" onclick="react(${m.id}, 'like', this)">❤️ Like</button>
-                        <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded-md" onclick="react(${m.id}, 'dislike', this)">👎 Dislike</button>
+        let allMemes = [];
+        let currentPage = 0;
+        const memesPerPage = 4;
+        const durationLimit = 30000; // 30 seconds
+        let timeLeft = durationLimit;
+        let rotationTimer = null;
+        let isPaused = false;
+        let isHovered = false;
+        const tickRate = 100; // updates every 100ms
+
+        async function loadFeed() {
+            try {
+                const res = await fetch('/api/memes');
+                allMemes = await res.json();
+                
+                // Shuffle memes list randomly on page load
+                shuffleArray(allMemes);
+                
+                const cardsContainer = document.getElementById('meme-cards-container');
+                const rotationControls = document.getElementById('rotation-controls');
+                
+                if (allMemes.length === 0) {
+                    rotationControls.style.display = 'none';
+                    cardsContainer.innerHTML = `
+                        <div style="grid-column: span 2; text-align: center; color: var(--text-secondary); padding: 40px 0;">
+                            No memes available in the feed right now.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Show timer controls if there are more than 4 memes
+                if (allMemes.length > memesPerPage) {
+                    rotationControls.style.display = 'flex';
+                    resetTimer();
+                    startTimer();
+                } else {
+                    rotationControls.style.display = 'none';
+                }
+                
+                currentPage = 0;
+                displayMemes();
+                
+                // Set up hover-to-pause listeners
+                cardsContainer.addEventListener('mouseenter', () => {
+                    isHovered = true;
+                    updateStatusText();
+                });
+                cardsContainer.addEventListener('mouseleave', () => {
+                    isHovered = false;
+                    updateStatusText();
+                });
+            } catch (e) {
+                console.error("Error loading feed:", e);
+                const cardsContainer = document.getElementById('meme-cards-container');
+                cardsContainer.innerHTML = `
+                    <div style="grid-column: span 2; text-align: center; color: var(--text-secondary); padding: 40px 0;">
+                        Failed to load memes. Please try again.
                     </div>
                 `;
-                container.appendChild(card);
-            })
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function getMemesForPage(page) {
+            const startIndex = page * memesPerPage;
+            const endIndex = Math.min(startIndex + memesPerPage, allMemes.length);
+            return allMemes.slice(startIndex, endIndex);
+        }
+
+        function displayMemes() {
+            const cardsContainer = document.getElementById('meme-cards-container');
+            cardsContainer.innerHTML = '';
+            
+            const currentMemes = getMemesForPage(currentPage);
+            currentMemes.forEach((m, index) => {
+                const card = document.createElement('div');
+                card.className = 'meme-card';
+                card.style.animation = 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both';
+                card.style.animationDelay = `${index * 0.08}s`;
+                card.innerHTML = `
+                    <div>
+                        <h3 class="meme-title">${m.title || 'Meme #' + m.id}</h3>
+                        <div class="meme-image-container" onclick="handleMemeClick(event, ${m.id}, this)" ondblclick="triggerDoubleTapLike(${m.id}, this)">
+                            <img src="${m.image_url}" class="meme-image" />
+                            <div class="heart-overlay">❤️</div>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="react-btn dislike-btn" onclick="react(${m.id}, 'dislike', this)">👎 Dislike</button>
+                        <button class="react-btn like-btn" onclick="react(${m.id}, 'like', this)">❤️ Like</button>
+                    </div>
+                `;
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        // Tap/click tracking for double tap to like (Instagram style)
+        let lastMemeTapTime = 0;
+        let lastMemeTapId = null;
+
+        function handleMemeClick(event, memeId, container) {
+            const currentTime = new Date().getTime();
+            const tapDelay = currentTime - lastMemeTapTime;
+            
+            if (lastMemeTapId === memeId && tapDelay < 300 && tapDelay > 0) {
+                triggerDoubleTapLike(memeId, container);
+                lastMemeTapTime = 0;
+                lastMemeTapId = null;
+            } else {
+                lastMemeTapTime = currentTime;
+                lastMemeTapId = memeId;
+            }
+        }
+
+        function triggerDoubleTapLike(memeId, container) {
+            const heart = container.querySelector('.heart-overlay');
+            if (heart) {
+                heart.classList.remove('animate');
+                void heart.offsetWidth; // Trigger reflow
+                heart.classList.add('animate');
+                
+                heart.addEventListener('animationend', () => {
+                    heart.classList.remove('animate');
+                }, { once: true });
+            }
+            
+            const card = container.closest('.meme-card');
+            const likeBtn = card ? card.querySelector('.like-btn') : null;
+            if (likeBtn) {
+                react(memeId, 'like', likeBtn);
+            } else {
+                fetch('/api/react', {
+                    method: 'POST',
+                    body: new URLSearchParams({meme_id: memeId, reaction: 'like'})
+                });
+            }
+        }
+
+        async function transitionToNext() {
+            const cards = document.querySelectorAll('.meme-card');
+            cards.forEach(card => card.classList.add('fade-out'));
+            
+            // Wait for fadeOutDown animation (300ms)
+            await new Promise(resolve => setTimeout(resolve, 300));
+            
+            // Increment page index
+            const totalPages = Math.ceil(allMemes.length / memesPerPage);
+            currentPage = (currentPage + 1) % totalPages;
+            
+            displayMemes();
+            resetTimer();
+        }
+
+        function startTimer() {
+            if (rotationTimer) clearInterval(rotationTimer);
+            rotationTimer = setInterval(() => {
+                if (isPaused || isHovered) {
+                    const pulse = document.getElementById('pulse-dot');
+                    if (pulse) pulse.style.animationPlayState = 'paused';
+                    return;
+                }
+                
+                const pulse = document.getElementById('pulse-dot');
+                if (pulse) pulse.style.animationPlayState = 'running';
+
+                timeLeft -= tickRate;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateProgressBar();
+                    transitionToNext();
+                } else {
+                    updateProgressBar();
+                }
+            }, tickRate);
+        }
+
+        function resetTimer() {
+            timeLeft = durationLimit;
+            updateProgressBar();
+        }
+
+        // Smooth fluid progress transition
+        function updateProgressBar() {
+            const fill = document.getElementById('progress-bar-fill');
+            if (fill) {
+                const percentage = (timeLeft / durationLimit) * 100;
+                fill.style.width = `${percentage}%`;
+            }
+            updateStatusText();
+        }
+
+        function updateStatusText() {
+            const statusText = document.getElementById('rotation-text');
+            const pulse = document.getElementById('pulse-dot');
+            if (!statusText) return;
+            
+            if (isPaused) {
+                statusText.innerHTML = `Rotation paused`;
+                if (pulse) pulse.style.backgroundColor = '#d9534f'; // red
+            } else if (isHovered) {
+                statusText.innerHTML = `Rotation paused (Hovering)`;
+                if (pulse) pulse.style.backgroundColor = '#ecb939'; // yellow
+            } else {
+                const secs = (timeLeft / 1000).toFixed(1);
+                statusText.innerHTML = `Rotating in ${secs}s`;
+                if (pulse) pulse.style.backgroundColor = '#ecb939'; // yellow
+            }
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            const pauseIcon = document.getElementById('pause-icon');
+            const pauseText = document.getElementById('pause-text');
+            if (isPaused) {
+                if (pauseIcon) pauseIcon.textContent = '▶';
+                if (pauseText) pauseText.textContent = 'Resume';
+            } else {
+                if (pauseIcon) pauseIcon.textContent = '⏸';
+                if (pauseText) pauseText.textContent = 'Pause';
+            }
+            updateStatusText();
+        }
+
+        function manuallyNext() {
+            transitionToNext();
         }
 
         async function react(meme_id, reaction, btn){
-            btn.disabled = true;
-            await fetch('/api/react', {
-                method: 'POST',
-                body: new URLSearchParams({meme_id, reaction})
-            });
-            btn.disabled = false;
+            const container = btn.closest('.action-buttons');
+            const likeBtn = container.querySelector('.like-btn');
+            const dislikeBtn = container.querySelector('.dislike-btn');
+            
+            likeBtn.disabled = true;
+            dislikeBtn.disabled = true;
+            
+            try {
+                const res = await fetch('/api/react', {
+                    method: 'POST',
+                    body: new URLSearchParams({meme_id, reaction})
+                });
+                if(res.ok) {
+                    if (reaction === 'like') {
+                        likeBtn.innerHTML = '❤️ Liked';
+                        likeBtn.style.background = 'linear-gradient(135deg, #ff4b4b 0%, #ff2a2a 100%)';
+                        likeBtn.style.color = '#fff';
+                        likeBtn.style.boxShadow = '0 4px 15px rgba(255, 75, 75, 0.4)';
+                        likeBtn.disabled = true;
+                        
+                        dislikeBtn.innerHTML = '👎 Dislike';
+                        dislikeBtn.style.background = 'rgba(0, 0, 0, 0.04)';
+                        dislikeBtn.style.color = 'var(--text-primary)';
+                        dislikeBtn.disabled = false;
+                    } else {
+                        dislikeBtn.innerHTML = '👎 Disliked';
+                        dislikeBtn.style.background = '#333';
+                        dislikeBtn.style.color = '#fff';
+                        dislikeBtn.disabled = true;
+                        
+                        likeBtn.innerHTML = '❤️ Like';
+                        likeBtn.style.background = 'var(--primary-grad)';
+                        likeBtn.style.color = '#1e1e1e';
+                        likeBtn.style.boxShadow = '0 4px 15px rgba(236, 185, 57, 0.3)';
+                        likeBtn.disabled = false;
+                    }
+                } else {
+                    likeBtn.disabled = false;
+                    dislikeBtn.disabled = false;
+                }
+            } catch(e) {
+                likeBtn.disabled = false;
+                dislikeBtn.disabled = false;
+            }
         }
 
         loadFeed();

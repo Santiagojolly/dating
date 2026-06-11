@@ -13,9 +13,11 @@ class User(Base):
     email = Column(String, unique=True, nullable=True)
     password = Column(String, nullable=False)
     gender = Column(String, nullable=True)
+    interested_in = Column(String, nullable=True)
     age = Column(Integer, nullable=True)
     bio = Column(String, nullable=True)
     profile_image = Column(String, nullable=True)
+    is_admin = Column(Integer, default=0)
 
     reactions = relationship("Reaction", back_populates="user")
     messages = relationship("Message", back_populates="sender")
@@ -39,6 +41,7 @@ class Reaction(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     meme_id = Column(Integer, ForeignKey("memes.id"), nullable=False)
     reaction = Column(String, nullable=False)  # 'like' or 'dislike'
+    created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="reactions")
     meme = relationship("Meme", back_populates="reactions")
